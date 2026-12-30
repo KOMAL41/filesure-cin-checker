@@ -81,7 +81,9 @@ export function validateCin(
     const division = nicCode.slice(0, 2);
     nicDivisionLabel = NIC_DIVISION_LABELS[division];
     if (!nicDivisionLabel) {
-      warnings.push(`NIC code '${nicCode}' was not found in the local division reference.`);
+      warnings.push(
+        `NIC code '${nicCode}' (division '${division}') was not found in the local NIC-2008 division reference.`
+      );
     }
   }
 
@@ -126,7 +128,9 @@ export function validateCin(
     companyTypeLabel = COMPANY_TYPE_CODES[companyTypeCode];
   } else {
     hasUnknownCompanyType = true;
-    warnings.push(`Unknown company classification '${companyTypeCode}'.`);
+    warnings.push(
+      `Unknown company classification '${companyTypeCode}'; not found in standard MCA classification table.`
+    );
   }
 
   // 6. Registration Number (Positions 16-21)
