@@ -134,4 +134,44 @@ describe('App full feature integration', () => {
 
     expect(consoleErrorSpy).not.toHaveBeenCalled();
   });
+
+  it('does not overwrite existing input when Load Sample Data is clicked and shows warning', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+
+    const textarea = screen.getByLabelText(/paste cins & llpins/i) as HTMLTextAreaElement;
+    await user.type(textarea, 'L17110MH1973PLC019786');
+
+    await user.click(screen.getByRole('button', { name: /load sample data/i }));
+
+    expect(textarea.value).toBe('L17110MH1973PLC019786');
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      'Your input already contains data. Clear the input before loading sample data.'
+    );
+    expect(screen.queryByLabelText('Validation Summary')).not.toBeInTheDocument();
+
+    // Clearing input allows Load Sample Data to work normally
+    await user.click(screen.getByRole('button', { name: /clear/i }));
+    await user.click(screen.getByRole('button', { name: /load sample data/i }));
+
+    await waitFor(() => {
+      expect(screen.getByLabelText('Validation Summary')).toBeInTheDocument();
+    });
+    expect(textarea.value).toContain('L17110MH1973PLC019786');
+  });
+
+  it('preserves even whitespace-only input when Load Sample Data is clicked', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+
+    const textarea = screen.getByLabelText(/paste cins & llpins/i) as HTMLTextAreaElement;
+    await user.type(textarea, ' ');
+
+    await user.click(screen.getByRole('button', { name: /load sample data/i }));
+
+    expect(textarea.value).toBe(' ');
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      'Your input already contains data. Clear the input before loading sample data.'
+    );
+  });
 });

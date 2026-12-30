@@ -49,6 +49,11 @@ export function App() {
   };
 
   const handleLoadSample = () => {
+    if (rawInput.length > 0) {
+      setInputError('Your input already contains data. Clear the input before loading sample data.');
+      return;
+    }
+
     setRawInput(SAMPLE_INPUT_TEXT);
     setSearchQuery('');
     setTypeFilter('ALL');
